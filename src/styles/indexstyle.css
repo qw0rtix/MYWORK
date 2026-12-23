@@ -6,7 +6,7 @@
 
 body {
   font-family: "Segoe UI", Arial, sans-serif;
-  background-color: #0b0d14;
+  background-color: #0b0a0d;
   color: #ffffff;
   min-height: 100vh;
   display: flex;
@@ -19,23 +19,22 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: -12px; /* Небольшой запас, чтобы края при размытии не просвечивали */
+  inset: -12px;
   z-index: -1;
   background:
     radial-gradient(
       circle at center,
-      rgba(11, 13, 20, 0.45) 0%,
-      rgba(11, 13, 20, 0.88) 100%
+      rgba(11, 10, 13, 0.45) 0%,
+      rgba(11, 10, 13, 0.9) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(11, 13, 20, 0.65) 0%,
-      rgba(11, 13, 20, 0.78) 100%
+      rgba(11, 10, 13, 0.65) 0%,
+      rgba(11, 10, 13, 0.8) 100%
     ),
     url("https://github.com/qw0rtix/MYWORK/blob/main/src/img/classroom-rain.jpg?raw=true")
       center / cover no-repeat;
-  filter: blur(4px) saturate(1.15);
-  transition: transform 0.6s ease;
+  filter: blur(4px) saturate(1.1);
 }
 
 /* Холст падающего дождя */
@@ -48,14 +47,9 @@ body::before {
   pointer-events: none;
 }
 
-.main-center {
-  position: relative;
-  z-index: 1;
-}
-
 /* --- Шапка сайта --- */
 .header {
-  background: rgba(15, 18, 29, 0.8);
+  background: rgba(16, 14, 18, 0.82);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: sticky;
@@ -77,13 +71,13 @@ body::before {
   font-weight: 800;
   letter-spacing: 1px;
   text-decoration: none;
-  background: linear-gradient(90deg, #ff2a85, #ff7b00);
+  background: linear-gradient(90deg, #ffffff, #ff1e38);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .header__logo span {
-  -webkit-text-fill-color: #00f0ff;
+  -webkit-text-fill-color: #ff1e38;
 }
 
 .header__list {
@@ -95,7 +89,7 @@ body::before {
 .header__link {
   position: relative;
   text-decoration: none;
-  color: #b4bcd0;
+  color: #c4c4cc;
   font-size: 16px;
   font-weight: 500;
   padding-bottom: 4px;
@@ -113,7 +107,7 @@ body::before {
   bottom: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #ff2a85, #00f0ff);
+  background: linear-gradient(90deg, #ff1e38, #ffffff);
   transition: width 0.3s ease;
 }
 
@@ -123,13 +117,13 @@ body::before {
 
 .header__btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, #ff2a85 0%, #7928ca 100%);
+  background: linear-gradient(135deg, #ff1e38 0%, #9e0b1f 100%);
   color: #ffffff;
   text-decoration: none;
   border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
-  box-shadow: 0 0 18px rgba(255, 42, 133, 0.45);
+  box-shadow: 0 0 18px rgba(255, 30, 56, 0.45);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -137,7 +131,7 @@ body::before {
 
 .header__btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 28px rgba(255, 42, 133, 0.75);
+  box-shadow: 0 0 28px rgba(255, 30, 56, 0.75);
 }
 
 /* --- Контейнер центра экрана --- */
@@ -147,6 +141,8 @@ body::before {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
+  z-index: 1;
 }
 
 .player-wrapper {
@@ -157,11 +153,114 @@ body::before {
   gap: 20px;
 }
 
+/* --- Обложка над субтитрами --- */
+.cover-showcase {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: coverFloat 4.5s ease-in-out infinite;
+}
+
+@keyframes coverFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Размытый красно-белый ореол позади картинки */
+.cover-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #ff1e38, #ffffff, #9e0b1f);
+  filter: blur(18px);
+  opacity: 0.45;
+  z-index: 0;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+/* Когда трек играет — ореол пульсирует ярче */
+.cover-showcase.is-playing .cover-glow {
+  opacity: 0.8;
+  animation: glowPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    transform: scale(0.98);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+/* Стеклянная рамка самой картинки */
+.cover-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  padding: 4px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 30, 56, 0.5)
+  );
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  z-index: 1;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cover-showcase:hover .cover-frame {
+  transform: scale(1.04) rotate(1.5deg);
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+  display: block;
+}
+
+/* Стеклянный блик при наведении курсора */
+.cover-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.cover-showcase:hover .cover-glare {
+  transform: translateX(100%);
+}
+
 /* --- Блок караоке-субтитров над плеером --- */
 .lyrics-box {
   width: 100%;
   min-height: 128px;
-  background: rgba(18, 22, 36, 0.65);
+  background: rgba(20, 17, 23, 0.7);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
@@ -171,7 +270,7 @@ body::before {
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
 
@@ -182,7 +281,7 @@ body::before {
 .lyrics-line--prev,
 .lyrics-line--next {
   font-size: 14px;
-  color: #6b7694;
+  color: #7d7985;
   transition:
     opacity 0.35s ease,
     transform 0.35s ease;
@@ -193,7 +292,6 @@ body::before {
   font-weight: 700;
 }
 
-/* Анимация мягкого появления новой строки снизу вверх */
 .lyrics-line.is-entering {
   animation: lyricSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -215,8 +313,8 @@ body::before {
 .karaoke-word {
   display: inline-block;
   margin-right: 0.28em;
-  color: rgba(255, 255, 255, 0.32);
-  text-shadow: 0 0 0 rgba(0, 240, 255, 0);
+  color: rgba(255, 255, 255, 0.3);
+  text-shadow: 0 0 0 rgba(255, 30, 56, 0);
   transform: translateY(0) scale(1);
   transition:
     color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -229,26 +327,26 @@ body::before {
   margin-right: 0;
 }
 
-/* Активное слово, которое звучит сейчас */
+/* Активное слово: яркий красный с бело-красным неоновым свечением */
 .karaoke-word.is-current {
-  color: #00f0ff;
+  color: #ff1e38;
   transform: translateY(-2px) scale(1.06);
   text-shadow:
-    0 0 14px rgba(0, 240, 255, 0.75),
-    0 0 24px rgba(255, 42, 133, 0.45);
+    0 0 14px rgba(255, 30, 56, 0.85),
+    0 0 24px rgba(255, 255, 255, 0.45);
 }
 
-/* Уже спетое слово целиком */
+/* Уже спетое слово: чистый белый */
 .karaoke-word.is-sung {
-  color: #ff2a85;
+  color: #ffffff;
   transform: translateY(0) scale(1);
-  text-shadow: 0 0 10px rgba(255, 42, 133, 0.4);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
 }
 
 /* --- Карточка плеера --- */
 .player-card {
   width: 100%;
-  background: rgba(18, 22, 36, 0.85);
+  background: rgba(20, 17, 23, 0.85);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 24px;
@@ -257,18 +355,18 @@ body::before {
   align-items: center;
   gap: 24px;
   box-shadow:
-    0 15px 45px rgba(0, 0, 0, 0.6),
-    0 0 35px rgba(121, 40, 202, 0.2);
+    0 15px 45px rgba(0, 0, 0, 0.65),
+    0 0 35px rgba(255, 30, 56, 0.15);
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
 
 .player-card.is-playing {
-  border-color: rgba(255, 42, 133, 0.45);
+  border-color: rgba(255, 30, 56, 0.5);
   box-shadow:
-    0 15px 45px rgba(0, 0, 0, 0.6),
-    0 0 45px rgba(255, 42, 133, 0.25);
+    0 15px 45px rgba(0, 0, 0, 0.65),
+    0 0 45px rgba(255, 30, 56, 0.28);
 }
 
 .player-actions {
@@ -282,9 +380,9 @@ body::before {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
-  color: #b4bcd0;
+  color: #d4d4dc;
   font-size: 22px;
   cursor: pointer;
   display: flex;
@@ -298,10 +396,10 @@ body::before {
 }
 
 .restart-btn:hover {
-  color: #00f0ff;
-  border-color: #00f0ff;
-  background: rgba(0, 240, 255, 0.1);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+  color: #ffffff;
+  border-color: #ff1e38;
+  background: rgba(255, 30, 56, 0.16);
+  box-shadow: 0 0 16px rgba(255, 30, 56, 0.45);
 }
 
 .restart-btn.is-spinning {
@@ -324,13 +422,13 @@ body::before {
   border-radius: 50%;
   border: none;
   cursor: pointer;
-  background: linear-gradient(135deg, #ff2a85, #7928ca, #00f0ff);
+  background: linear-gradient(135deg, #ff1e38 0%, #b80d22 65%, #ffffff 140%);
   color: #ffffff;
   font-size: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 22px rgba(255, 42, 133, 0.5);
+  box-shadow: 0 0 24px rgba(255, 30, 56, 0.55);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -348,8 +446,8 @@ body::before {
 .neon-play-btn:hover {
   transform: scale(1.07);
   box-shadow:
-    0 0 32px rgba(255, 42, 133, 0.8),
-    0 0 55px rgba(0, 240, 255, 0.4);
+    0 0 34px rgba(255, 30, 56, 0.85),
+    0 0 55px rgba(255, 255, 255, 0.25);
 }
 
 .player-controls {
@@ -374,7 +472,7 @@ body::before {
 
 .player-artist {
   font-size: 14px;
-  color: #8f9bb3;
+  color: #9e9aa6;
 }
 
 .equalizer {
@@ -387,7 +485,7 @@ body::before {
 .equalizer span {
   width: 4px;
   height: 5px;
-  background: linear-gradient(180deg, #00f0ff, #ff2a85);
+  background: linear-gradient(180deg, #ffffff, #ff1e38);
   border-radius: 2px;
   transition: height 0.2s ease;
 }
@@ -424,7 +522,7 @@ body::before {
 
 .time-text {
   font-size: 12px;
-  color: #8f9bb3;
+  color: #9e9aa6;
   font-variant-numeric: tabular-nums;
   min-width: 34px;
 }
@@ -442,7 +540,7 @@ body::before {
 .progress-fill {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, #ff2a85, #00f0ff);
+  background: linear-gradient(90deg, #ff1e38, #ffffff);
   border-radius: 999px;
   transition: width 0.1s linear;
 }
@@ -463,7 +561,7 @@ body::before {
 
 .volume-slider {
   width: 75px;
-  accent-color: #ff2a85;
+  accent-color: #ff1e38;
   cursor: pointer;
 }
 

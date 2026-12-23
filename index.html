@@ -7,7 +7,6 @@
     <title>qw0rtix — Музыка</title>
   </head>
   <body>
-    <!-- Слой дождя на фоне -->
     <canvas id="rainCanvas" class="rain-canvas" aria-hidden="true"></canvas>
 
     <header class="header">
@@ -29,6 +28,20 @@
 
     <main class="main-center">
       <div class="player-wrapper">
+        <!-- Картинка-обложка над субтитрами -->
+        <div class="cover-showcase" id="coverShowcase">
+          <div class="cover-glow"></div>
+          <div class="cover-frame">
+            <img
+              src="/src/images/cover.jpg"
+              alt="ФРЭНК — Саня"
+              class="cover-img"
+            />
+            <div class="cover-glare"></div>
+          </div>
+        </div>
+
+        <!-- Блок караоке-субтитров -->
         <div class="lyrics-box" id="lyricsBox">
           <p class="lyrics-line lyrics-line--prev" id="lyricPrev">♪ ♪ ♪</p>
           <p class="lyrics-line lyrics-line--active" id="lyricCurrent">
@@ -39,6 +52,7 @@
           </p>
         </div>
 
+        <!-- Карточка плеера -->
         <div class="player-card" id="playerCard">
           <div class="player-actions">
             <button

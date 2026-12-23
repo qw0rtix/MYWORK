@@ -1,5 +1,6 @@
 const audio = document.getElementById("bgAudio");
 const playerCard = document.getElementById("playerCard");
+const coverShowcase = document.getElementById("coverShowcase");
 const playBtn = document.getElementById("playBtn");
 const playIcon = document.getElementById("playIcon");
 const restartBtn = document.getElementById("restartBtn");
@@ -64,7 +65,6 @@ function updateLyrics(currentTime) {
     }
   }
 
-  // Плавная смена строк
   if (activeIndex !== lastLyricIndex) {
     lastLyricIndex = activeIndex;
     lyricPrevEl.textContent =
@@ -84,7 +84,6 @@ function updateLyrics(currentTime) {
     triggerLineAnimation(lyricCurrentEl);
     triggerLineAnimation(lyricNextEl);
 
-    // Расчёт доли времени каждого слова по количеству букв
     const lengths = words.map((w) =>
       Math.max(2, w.replace(/[^а-яА-Яa-zA-Z0-9]/g, "").length),
     );
@@ -98,7 +97,6 @@ function updateLyrics(currentTime) {
     });
   }
 
-  // Подсветка слова целиком с плавным CSS-переходом
   if (wordSpans.length > 0) {
     const lineStart = lyricsData[activeIndex].time;
     const lineEnd = lyricsData[activeIndex].end;
@@ -146,12 +144,14 @@ playBtn.addEventListener("click", () => {
   if (audio.paused) {
     audio.play();
     playerCard.classList.add("is-playing");
+    coverShowcase?.classList.add("is-playing");
     playIcon.textContent = "❚❚";
     cancelAnimationFrame(animationFrameId);
     animationFrameId = requestAnimationFrame(syncLoop);
   } else {
     audio.pause();
     playerCard.classList.remove("is-playing");
+    coverShowcase?.classList.remove("is-playing");
     playIcon.textContent = "▶";
     cancelAnimationFrame(animationFrameId);
   }
@@ -163,6 +163,7 @@ restartBtn.addEventListener("click", () => {
   updateLyrics(0);
   audio.play();
   playerCard.classList.add("is-playing");
+  coverShowcase?.classList.add("is-playing");
   playIcon.textContent = "❚❚";
 
   cancelAnimationFrame(animationFrameId);
@@ -202,12 +203,13 @@ muteBtn.addEventListener("click", () => {
 audio.addEventListener("ended", () => {
   cancelAnimationFrame(animationFrameId);
   playerCard.classList.remove("is-playing");
+  coverShowcase?.classList.remove("is-playing");
   playIcon.textContent = "▶";
   progressFill.style.width = "0%";
   lastLyricIndex = -1;
 });
 
-/* --- Эффект падающего неонового дождя на фоне (чуть заметнее, мелкий и хаотичный) --- */
+/* --- Эффект падающего красно-белого дождя на фоне --- */
 const rainCanvas = document.getElementById("rainCanvas");
 if (rainCanvas) {
   const ctx = rainCanvas.getContext("2d");
@@ -221,19 +223,19 @@ if (rainCanvas) {
   function createDrops() {
     const count = Math.floor(window.innerWidth / 9);
     drops = Array.from({ length: count }, () => {
-      const depth = Math.random(); // 0 — дальний план, 1 — передний план
+      const depth = Math.random();
       return {
         x: Math.random() * rainCanvas.width,
         y: Math.random() * rainCanvas.height,
-        length: 5 + depth * 10, // Мелкие капли (5–15 px)
-        speed: 1.5 + depth * 2.7, // Медленная скорость падения
+        length: 5 + depth * 10,
+        speed: 1.5 + depth * 2.7,
         baseWind: -0.3 + (Math.random() - 0.5) * 0.9,
         swayAmp: 0.2 + Math.random() * 0.5,
         swaySpeed: 0.01 + Math.random() * 0.025,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.1 + depth * 0.22, // Повышенная видимость (0.10–0.32)
-        width: 0.7 + depth * 0.7, // Чуть плотнее линии (0.7–1.4 px)
-        isNeonPink: Math.random() > 0.78,
+        opacity: 0.1 + depth * 0.22,
+        width: 0.7 + depth * 0.7,
+        isRed: Math.random() > 0.65,
       };
     });
   }
@@ -246,16 +248,16 @@ if (rainCanvas) {
       d.phase += d.swaySpeed;
 
       const currentWind = d.baseWind + Math.sin(d.phase) * d.swayAmp;
-      const color = d.isNeonPink
-        ? `rgba(255, 42, 133, ${d.opacity})`
-        : `rgba(0, 240, 255, ${d.opacity})`;
+      const color = d.isRed
+        ? `rgba(255, 30, 56, ${d.opacity})`
+        : `rgba(255, 255, 255, ${d.opacity})`;
 
       ctx.beginPath();
       ctx.moveTo(d.x, d.y);
       ctx.lineTo(d.x + currentWind * 2.2, d.y + d.length);
       ctx.strokeStyle = color;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 4; // Лёгкое неоновое свечение капель
+      ctx.shadowBlur = 4;
       ctx.lineWidth = d.width;
       ctx.lineCap = "round";
       ctx.stroke();
