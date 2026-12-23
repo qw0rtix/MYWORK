@@ -206,3 +206,82 @@ audio.addEventListener("ended", () => {
   progressFill.style.width = "0%";
   lastLyricIndex = -1;
 });
+
+/* --- Эффект падающего неонового дождя на фоне (чуть заметнее, мелкий и хаотичный) --- */
+const rainCanvas = document.getElementById("rainCanvas");
+if (rainCanvas) {
+  const ctx = rainCanvas.getContext("2d");
+  let drops = [];
+
+  function resizeRain() {
+    rainCanvas.width = window.innerWidth;
+    rainCanvas.height = window.innerHeight;
+  }
+
+  function createDrops() {
+    const count = Math.floor(window.innerWidth / 9);
+    drops = Array.from({ length: count }, () => {
+      const depth = Math.random(); // 0 — дальний план, 1 — передний план
+      return {
+        x: Math.random() * rainCanvas.width,
+        y: Math.random() * rainCanvas.height,
+        length: 5 + depth * 10, // Мелкие капли (5–15 px)
+        speed: 1.5 + depth * 2.7, // Медленная скорость падения
+        baseWind: -0.3 + (Math.random() - 0.5) * 0.9,
+        swayAmp: 0.2 + Math.random() * 0.5,
+        swaySpeed: 0.01 + Math.random() * 0.025,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0.1 + depth * 0.22, // Повышенная видимость (0.10–0.32)
+        width: 0.7 + depth * 0.7, // Чуть плотнее линии (0.7–1.4 px)
+        isNeonPink: Math.random() > 0.78,
+      };
+    });
+  }
+
+  function drawRain() {
+    ctx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i];
+      d.phase += d.swaySpeed;
+
+      const currentWind = d.baseWind + Math.sin(d.phase) * d.swayAmp;
+      const color = d.isNeonPink
+        ? `rgba(255, 42, 133, ${d.opacity})`
+        : `rgba(0, 240, 255, ${d.opacity})`;
+
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + currentWind * 2.2, d.y + d.length);
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 4; // Лёгкое неоновое свечение капель
+      ctx.lineWidth = d.width;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      d.x += currentWind;
+      d.y += d.speed;
+
+      if (d.y > rainCanvas.height) {
+        d.y = -d.length;
+        d.x = Math.random() * rainCanvas.width;
+      } else if (d.x < -20) {
+        d.x = rainCanvas.width + 10;
+      } else if (d.x > rainCanvas.width + 20) {
+        d.x = -10;
+      }
+    }
+
+    requestAnimationFrame(drawRain);
+  }
+
+  window.addEventListener("resize", () => {
+    resizeRain();
+    createDrops();
+  });
+
+  resizeRain();
+  createDrops();
+  drawRain();
+}
