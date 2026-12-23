@@ -1,17 +1,105 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <link rel="stylesheet" href="/src/styles/indexstyle.css" />
+    <title>qw0rtix — Музыка</title>
   </head>
   <body>
-    <audio controls>
-      <source
-        src="https://github.com/qw0rtix/MYWORK/raw/refs/heads/main/src/audio/frjenk-sanja-speed-up.mp3"
-        type="audio/mpeg"
-      />
-      Ваш браузер не поддерживает элемент audio.
-    </audio>
+    <header class="header">
+      <div class="header__container">
+        <a href="#" class="header__logo">qw0rtix<span>мяу</span></a>
+
+        <nav class="header__nav">
+          <ul class="header__list">
+            <li><a href="#" class="header__link">Главная</a></li>
+            <li><a href="#" class="header__link">Проекты</a></li>
+            <li><a href="#" class="header__link">О нас</a></li>
+            <li><a href="#" class="header__link">Контакты</a></li>
+          </ul>
+        </nav>
+
+        <a href="#" class="header__btn">Начать</a>
+      </div>
+    </header>
+
+    <main class="main-center">
+      <div class="player-wrapper">
+        <div class="lyrics-box" id="lyricsBox">
+          <p class="lyrics-line lyrics-line--prev" id="lyricPrev">♪ ♪ ♪</p>
+          <p class="lyrics-line lyrics-line--active" id="lyricCurrent">
+            Нажмите Play, чтобы запустить трек
+          </p>
+          <p class="lyrics-line lyrics-line--next" id="lyricNext">
+            ФРЭНК — Саня (Speed Up)
+          </p>
+        </div>
+
+        <div class="player-card" id="playerCard">
+          <div class="player-actions">
+            <button
+              id="restartBtn"
+              class="restart-btn"
+              title="Заново"
+              aria-label="Заново"
+            >
+              ↺
+            </button>
+            <button
+              id="playBtn"
+              class="neon-play-btn"
+              aria-label="Воспроизвести"
+            >
+              <span class="neon-play-btn__icon" id="playIcon">▶</span>
+            </button>
+          </div>
+
+          <div class="player-controls">
+            <div class="player-header">
+              <div>
+                <h2 class="player-track">Саня (Speed Up)</h2>
+                <p class="player-artist">ФРЭНК (frjenk)</p>
+              </div>
+              <div class="equalizer" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="progress-area">
+              <span class="time-text" id="currentTime">0:00</span>
+              <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <span class="time-text" id="durationTime">0:00</span>
+            </div>
+          </div>
+
+          <div class="volume-control">
+            <button id="muteBtn" class="volume-btn" aria-label="Звук">
+              🔊
+            </button>
+            <input
+              type="range"
+              id="volumeSlider"
+              class="volume-slider"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.8"
+            />
+          </div>
+        </div>
+      </div>
+
+      <audio id="bgAudio" preload="metadata">
+        <source
+          src="https://github.com/qw0rtix/MYWORK/raw/refs/heads/main/src/audio/frjenk-sanja-speed-up.mp3"
+          type="audio/mpeg"
+        />
+      </audio>
+    </main>
+
+    <script src="/src/js/player.js"></script>
   </body>
 </html>

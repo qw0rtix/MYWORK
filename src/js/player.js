@@ -1,0 +1,208 @@
+const audio = document.getElementById("bgAudio");
+const playerCard = document.getElementById("playerCard");
+const playBtn = document.getElementById("playBtn");
+const playIcon = document.getElementById("playIcon");
+const restartBtn = document.getElementById("restartBtn");
+const progressBar = document.getElementById("progressBar");
+const progressFill = document.getElementById("progressFill");
+const currentTimeEl = document.getElementById("currentTime");
+const durationTimeEl = document.getElementById("durationTime");
+const volumeSlider = document.getElementById("volumeSlider");
+const muteBtn = document.getElementById("muteBtn");
+
+const lyricPrevEl = document.getElementById("lyricPrev");
+const lyricCurrentEl = document.getElementById("lyricCurrent");
+const lyricNextEl = document.getElementById("lyricNext");
+
+const lyricsData = [
+  { time: 0.0, end: 1.0, text: "♪ ♪ ♪" },
+  { time: 1.0, end: 4.1, text: "На математике Саня внимательно" },
+  { time: 4.1, end: 7.3, text: "Смотрит на доску и не говорит" },
+  { time: 7.3, end: 10.6, text: "Хвалит училка так Саню старательно" },
+  { time: 10.6, end: 13.9, text: "Саня примером классу служит" },
+  { time: 13.9, end: 17.2, text: "Но только не знает Марья Ивановна" },
+  { time: 17.2, end: 20.6, text: "Почему Саня молчит и молчит" },
+  { time: 20.6, end: 23.8, text: "Саня..." },
+  { time: 23.8, end: 27.4, text: "Саня на матише" },
+  { time: 27.4, end: 30.8, text: "Саня не может иначе" },
+  { time: 30.8, end: 34.1, text: "Саня хочет быть как мы" },
+  { time: 34.1, end: 37.5, text: "Саня ночами не спит и плачет" },
+  { time: 37.5, end: 41.3, text: "Саня хочет любви" },
+  { time: 41.3, end: 44.5, text: "Саня пытался стать лучше не раз" },
+  { time: 44.5, end: 47.8, text: "Саня книжки читал и уроки учил" },
+  { time: 47.8, end: 51.1, text: "Саня хотел, чтоб дружил с ним весь класс" },
+  { time: 51.1, end: 54.6, text: "Только к Сане никто так и не подходил" },
+  { time: 54.6, end: 57.9, text: "Саня не может понять, в чём проблема" },
+  { time: 57.9, end: 61.2, text: "Про Саню забыли все и везде" },
+  { time: 61.2, end: 64.5, text: "Саня не может нести это бремя" },
+  { time: 64.5, end: 67.8, text: "Единственный выход нашёл..." },
+  { time: 67.8, end: 71.2, text: "Саня не может иначе" },
+  { time: 71.2, end: 74.5, text: "Саня хочет быть как мы" },
+  { time: 74.5, end: 77.9, text: "Саня ночами не спит и плачет" },
+  { time: 77.9, end: 81.4, text: "Саня хочет любви!" },
+  { time: 81.4, end: 96.0, text: "♪ Проигрыш ♪" },
+];
+
+let lastLyricIndex = -1;
+let wordSpans = [];
+let wordWeights = [];
+let animationFrameId = null;
+
+function triggerLineAnimation(element) {
+  element.classList.remove("is-entering");
+  void element.offsetWidth;
+  element.classList.add("is-entering");
+}
+
+function updateLyrics(currentTime) {
+  let activeIndex = 0;
+  for (let i = 0; i < lyricsData.length; i++) {
+    if (currentTime >= lyricsData[i].time) {
+      activeIndex = i;
+    } else {
+      break;
+    }
+  }
+
+  // Плавная смена строк
+  if (activeIndex !== lastLyricIndex) {
+    lastLyricIndex = activeIndex;
+    lyricPrevEl.textContent =
+      activeIndex > 0 ? lyricsData[activeIndex - 1].text : "♪ ♪ ♪";
+    lyricNextEl.textContent =
+      activeIndex < lyricsData.length - 1
+        ? lyricsData[activeIndex + 1].text
+        : "♪ Конец трека ♪";
+
+    const words = lyricsData[activeIndex].text.split(" ");
+    lyricCurrentEl.innerHTML = words
+      .map((w) => `<span class="karaoke-word">${w}</span>`)
+      .join(" ");
+    wordSpans = lyricCurrentEl.querySelectorAll(".karaoke-word");
+
+    triggerLineAnimation(lyricPrevEl);
+    triggerLineAnimation(lyricCurrentEl);
+    triggerLineAnimation(lyricNextEl);
+
+    // Расчёт доли времени каждого слова по количеству букв
+    const lengths = words.map((w) =>
+      Math.max(2, w.replace(/[^а-яА-Яa-zA-Z0-9]/g, "").length),
+    );
+    const totalLength = lengths.reduce((sum, len) => sum + len, 0);
+    let cumulative = 0;
+    wordWeights = lengths.map((len) => {
+      const startRatio = cumulative / totalLength;
+      cumulative += len;
+      const endRatio = cumulative / totalLength;
+      return { startRatio, endRatio };
+    });
+  }
+
+  // Подсветка слова целиком с плавным CSS-переходом
+  if (wordSpans.length > 0) {
+    const lineStart = lyricsData[activeIndex].time;
+    const lineEnd = lyricsData[activeIndex].end;
+    const lineDuration = Math.max(0.2, lineEnd - lineStart);
+    const lineProgress = Math.min(
+      1,
+      Math.max(0, (currentTime - lineStart) / lineDuration),
+    );
+
+    wordSpans.forEach((span, idx) => {
+      const { startRatio, endRatio } = wordWeights[idx];
+      if (lineProgress >= endRatio) {
+        span.classList.add("is-sung");
+        span.classList.remove("is-current");
+      } else if (lineProgress >= startRatio) {
+        span.classList.add("is-current");
+        span.classList.remove("is-sung");
+      } else {
+        span.classList.remove("is-current", "is-sung");
+      }
+    });
+  }
+}
+
+function syncLoop() {
+  if (!audio.paused) {
+    const percent = (audio.currentTime / audio.duration) * 100 || 0;
+    progressFill.style.width = `${percent}%`;
+    currentTimeEl.textContent = formatTime(audio.currentTime);
+    updateLyrics(audio.currentTime);
+    animationFrameId = requestAnimationFrame(syncLoop);
+  }
+}
+
+audio.volume = 0.8;
+
+function formatTime(sec) {
+  if (isNaN(sec)) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+playBtn.addEventListener("click", () => {
+  if (audio.paused) {
+    audio.play();
+    playerCard.classList.add("is-playing");
+    playIcon.textContent = "❚❚";
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = requestAnimationFrame(syncLoop);
+  } else {
+    audio.pause();
+    playerCard.classList.remove("is-playing");
+    playIcon.textContent = "▶";
+    cancelAnimationFrame(animationFrameId);
+  }
+});
+
+restartBtn.addEventListener("click", () => {
+  audio.currentTime = 0;
+  lastLyricIndex = -1;
+  updateLyrics(0);
+  audio.play();
+  playerCard.classList.add("is-playing");
+  playIcon.textContent = "❚❚";
+
+  cancelAnimationFrame(animationFrameId);
+  animationFrameId = requestAnimationFrame(syncLoop);
+
+  restartBtn.classList.remove("is-spinning");
+  void restartBtn.offsetWidth;
+  restartBtn.classList.add("is-spinning");
+});
+
+audio.addEventListener("loadedmetadata", () => {
+  durationTimeEl.textContent = formatTime(audio.duration);
+});
+
+progressBar.addEventListener("click", (e) => {
+  const rect = progressBar.getBoundingClientRect();
+  if (audio.duration) {
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+    progressFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+    currentTimeEl.textContent = formatTime(audio.currentTime);
+    lastLyricIndex = -1;
+    updateLyrics(audio.currentTime);
+  }
+});
+
+volumeSlider.addEventListener("input", (e) => {
+  audio.volume = e.target.value;
+  audio.muted = false;
+  muteBtn.textContent = audio.volume == 0 ? "🔇" : "🔊";
+});
+
+muteBtn.addEventListener("click", () => {
+  audio.muted = !audio.muted;
+  muteBtn.textContent = audio.muted || audio.volume == 0 ? "🔇" : "🔊";
+});
+
+audio.addEventListener("ended", () => {
+  cancelAnimationFrame(animationFrameId);
+  playerCard.classList.remove("is-playing");
+  playIcon.textContent = "▶";
+  progressFill.style.width = "0%";
+  lastLyricIndex = -1;
+});

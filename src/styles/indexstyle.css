@@ -1,0 +1,460 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #0b0d14;
+  color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Шапка сайта --- */
+.header {
+  background: rgba(15, 18, 29, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header__logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+  background: linear-gradient(90deg, #ff2a85, #ff7b00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header__logo span {
+  -webkit-text-fill-color: #00f0ff;
+}
+
+.header__list {
+  display: flex;
+  list-style: none;
+  gap: 32px;
+}
+
+.header__link {
+  position: relative;
+  text-decoration: none;
+  color: #b4bcd0;
+  font-size: 16px;
+  font-weight: 500;
+  padding-bottom: 4px;
+  transition: color 0.3s ease;
+}
+
+.header__link:hover {
+  color: #ffffff;
+}
+
+.header__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ff2a85, #00f0ff);
+  transition: width 0.3s ease;
+}
+
+.header__link:hover::after {
+  width: 100%;
+}
+
+.header__btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #ff2a85 0%, #7928ca 100%);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 0 18px rgba(255, 42, 133, 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.header__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(255, 42, 133, 0.75);
+}
+
+/* --- Контейнер центра экрана --- */
+.main-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.player-wrapper {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --- Блок караоке-субтитров над плеером --- */
+.lyrics-box {
+  width: 100%;
+  min-height: 128px;
+  background: rgba(18, 22, 36, 0.65);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 22px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.lyrics-line {
+  line-height: 1.4;
+}
+
+.lyrics-line--prev,
+.lyrics-line--next {
+  font-size: 14px;
+  color: #6b7694;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.lyrics-line--active {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Анимация мягкого появления новой строки снизу вверх */
+.lyrics-line.is-entering {
+  animation: lyricSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lyricSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Плавная подсветка слова целиком */
+.karaoke-word {
+  display: inline-block;
+  margin-right: 0.28em;
+  color: rgba(255, 255, 255, 0.32);
+  text-shadow: 0 0 0 rgba(0, 240, 255, 0);
+  transform: translateY(0) scale(1);
+  transition:
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, color;
+}
+
+.karaoke-word:last-child {
+  margin-right: 0;
+}
+
+/* Активное слово, которое звучит сейчас */
+.karaoke-word.is-current {
+  color: #00f0ff;
+  transform: translateY(-2px) scale(1.06);
+  text-shadow:
+    0 0 14px rgba(0, 240, 255, 0.75),
+    0 0 24px rgba(255, 42, 133, 0.45);
+}
+
+/* Уже спетое слово целиком */
+.karaoke-word.is-sung {
+  color: #ff2a85;
+  transform: translateY(0) scale(1);
+  text-shadow: 0 0 10px rgba(255, 42, 133, 0.4);
+}
+
+/* --- Карточка плеера --- */
+.player-card {
+  width: 100%;
+  background: rgba(18, 22, 36, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 24px 30px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, 0.6),
+    0 0 35px rgba(121, 40, 202, 0.2);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.player-card.is-playing {
+  border-color: rgba(255, 42, 133, 0.45);
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, 0.6),
+    0 0 45px rgba(255, 42, 133, 0.25);
+}
+
+.player-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.restart-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #b4bcd0;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.restart-btn:hover {
+  color: #00f0ff;
+  border-color: #00f0ff;
+  background: rgba(0, 240, 255, 0.1);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+}
+
+.restart-btn.is-spinning {
+  animation: spinOnce 0.45s ease;
+}
+
+@keyframes spinOnce {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+.neon-play-btn {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff2a85, #7928ca, #00f0ff);
+  color: #ffffff;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(255, 42, 133, 0.5);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.neon-play-btn__icon {
+  margin-left: 4px;
+}
+
+.player-card.is-playing .neon-play-btn__icon {
+  margin-left: 0;
+  font-size: 20px;
+}
+
+.neon-play-btn:hover {
+  transform: scale(1.07);
+  box-shadow:
+    0 0 32px rgba(255, 42, 133, 0.8),
+    0 0 55px rgba(0, 240, 255, 0.4);
+}
+
+.player-controls {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-track {
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.player-artist {
+  font-size: 14px;
+  color: #8f9bb3;
+}
+
+.equalizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 20px;
+}
+
+.equalizer span {
+  width: 4px;
+  height: 5px;
+  background: linear-gradient(180deg, #00f0ff, #ff2a85);
+  border-radius: 2px;
+  transition: height 0.2s ease;
+}
+
+.player-card.is-playing .equalizer span {
+  animation: eqBounce 0.8s infinite ease-in-out;
+}
+
+.player-card.is-playing .equalizer span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.player-card.is-playing .equalizer span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.player-card.is-playing .equalizer span:nth-child(4) {
+  animation-delay: 0.1s;
+}
+
+@keyframes eqBounce {
+  0%,
+  100% {
+    height: 5px;
+  }
+  50% {
+    height: 20px;
+  }
+}
+
+.progress-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-text {
+  font-size: 12px;
+  color: #8f9bb3;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff2a85, #00f0ff);
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.volume-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #ffffff;
+}
+
+.volume-slider {
+  width: 75px;
+  accent-color: #ff2a85;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .header__container {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header__list {
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .player-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 20px;
+  }
+
+  .player-controls {
+    width: 100%;
+  }
+
+  .player-header {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .lyrics-line--active {
+    font-size: 18px;
+  }
+}
