@@ -31,13 +31,15 @@
         <!-- Картинка-обложка над субтитрами -->
         <div class="cover-showcase" id="coverShowcase">
           <div class="cover-glow"></div>
-          <div class="cover-frame">
+          <div class="cover-ring"></div>
+          <div class="cover-ring cover-ring--delay"></div>
+          <div class="cover-frame" id="coverFrame">
             <img
-              src="/src/images/cover.jpg"
+              src="https://pikuco.ru/upload/test_stable/2ee/2ee427fd3639b8ab9657c4d7f26aa2d9.webp"
               alt="ФРЭНК — Саня"
               class="cover-img"
             />
-            <div class="cover-glare"></div>
+            <div class="cover-glare" id="coverGlare"></div>
           </div>
         </div>
 
@@ -109,6 +111,7 @@
         </div>
       </div>
 
+      <!-- Скрытый аудиоплеер с полной рабочей ссылкой на GitHub -->
       <audio id="bgAudio" preload="metadata">
         <source
           src="https://github.com/qw0rtix/MYWORK/raw/refs/heads/main/src/audio/frjenk-sanja-speed-up.mp3"

@@ -153,16 +153,17 @@ body::before {
   gap: 20px;
 }
 
-/* --- Обложка над субтитрами --- */
+/* --- Увеличенная и живая обложка над субтитрами --- */
 .cover-showcase {
   position: relative;
-  width: 210px;
-  height: 210px;
-  margin: 0 auto 4px;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: coverFloat 4.5s ease-in-out infinite;
+  perspective: 900px;
+  animation: coverFloat 4.2s ease-in-out infinite;
 }
 
 @keyframes coverFloat {
@@ -171,17 +172,16 @@ body::before {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-9px);
   }
 }
 
-/* Размытый красно-белый ореол позади картинки */
 .cover-glow {
   position: absolute;
-  inset: -6px;
-  border-radius: 30px;
+  inset: -12px;
+  border-radius: 36px;
   background: linear-gradient(135deg, #ff1e38, #ffffff, #9e0b1f);
-  filter: blur(18px);
+  filter: blur(24px);
   opacity: 0.45;
   z-index: 0;
   transition:
@@ -189,71 +189,109 @@ body::before {
     transform 0.4s ease;
 }
 
-/* Когда трек играет — ореол пульсирует ярче */
 .cover-showcase.is-playing .cover-glow {
-  opacity: 0.8;
-  animation: glowPulse 1.4s ease-in-out infinite;
+  opacity: 0.85;
+  animation: glowPulse 0.85s ease-in-out infinite;
 }
 
 @keyframes glowPulse {
   0%,
   100% {
-    transform: scale(0.98);
+    transform: scale(0.96);
     opacity: 0.65;
   }
   50% {
-    transform: scale(1.06);
-    opacity: 0.95;
+    transform: scale(1.08);
+    opacity: 1;
   }
 }
 
-/* Стеклянная рамка самой картинки */
+.cover-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  border: 2px solid rgba(255, 30, 56, 0.65);
+  box-shadow: 0 0 20px rgba(255, 30, 56, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cover-showcase.is-playing .cover-ring {
+  animation: ringWave 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.cover-showcase.is-playing .cover-ring--delay {
+  animation-delay: 1s;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@keyframes ringWave {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
 .cover-frame {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 26px;
-  padding: 4px;
+  border-radius: 30px;
+  padding: 5px;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 30, 56, 0.5)
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 30, 56, 0.65)
   );
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75);
   z-index: 1;
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.3s ease;
+  will-change: transform;
 }
 
-.cover-showcase:hover .cover-frame {
-  transform: scale(1.04) rotate(1.5deg);
+.cover-showcase.is-playing .cover-img {
+  animation: beatZoom 0.85s ease-in-out infinite;
+}
+
+@keyframes beatZoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
 }
 
 .cover-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 22px;
+  border-radius: 25px;
   display: block;
+  transition: transform 0.3s ease;
 }
 
-/* Стеклянный блик при наведении курсора */
 .cover-glare {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.25) 50%,
-    transparent 80%
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.32) 0%,
+    transparent 65%
   );
-  transform: translateX(-100%);
-  transition: transform 0.65s ease;
+  opacity: 0;
+  transition: opacity 0.25s ease;
   pointer-events: none;
-}
-
-.cover-showcase:hover .cover-glare {
-  transform: translateX(100%);
 }
 
 /* --- Блок караоке-субтитров над плеером --- */
@@ -327,7 +365,6 @@ body::before {
   margin-right: 0;
 }
 
-/* Активное слово: яркий красный с бело-красным неоновым свечением */
 .karaoke-word.is-current {
   color: #ff1e38;
   transform: translateY(-2px) scale(1.06);
@@ -336,7 +373,6 @@ body::before {
     0 0 24px rgba(255, 255, 255, 0.45);
 }
 
-/* Уже спетое слово: чистый белый */
 .karaoke-word.is-sung {
   color: #ffffff;
   transform: translateY(0) scale(1);
@@ -503,7 +539,6 @@ body::before {
 .player-card.is-playing .equalizer span:nth-child(4) {
   animation-delay: 0.1s;
 }
-
 @keyframes eqBounce {
   0%,
   100% {
@@ -513,20 +548,17 @@ body::before {
     height: 20px;
   }
 }
-
 .progress-area {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .time-text {
   font-size: 12px;
   color: #9e9aa6;
   font-variant-numeric: tabular-nums;
   min-width: 34px;
 }
-
 .progress-bar {
   flex: 1;
   height: 7px;
@@ -536,7 +568,6 @@ body::before {
   position: relative;
   overflow: hidden;
 }
-
 .progress-fill {
   width: 0%;
   height: 100%;
@@ -544,13 +575,11 @@ body::before {
   border-radius: 999px;
   transition: width 0.1s linear;
 }
-
 .volume-control {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 .volume-btn {
   background: none;
   border: none;
@@ -558,40 +587,37 @@ body::before {
   cursor: pointer;
   color: #ffffff;
 }
-
 .volume-slider {
   width: 75px;
   accent-color: #ff1e38;
   cursor: pointer;
 }
-
 @media (max-width: 768px) {
   .header__container {
     flex-direction: column;
     gap: 16px;
   }
-
   .header__list {
     gap: 18px;
     flex-wrap: wrap;
     justify-content: center;
   }
-
+  .cover-showcase {
+    width: 230px;
+    height: 230px;
+  }
   .player-card {
     flex-direction: column;
     text-align: center;
     padding: 24px 20px;
   }
-
   .player-controls {
     width: 100%;
   }
-
   .player-header {
     justify-content: center;
     gap: 12px;
   }
-
   .lyrics-line--active {
     font-size: 18px;
   }

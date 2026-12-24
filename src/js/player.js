@@ -209,6 +209,40 @@ audio.addEventListener("ended", () => {
   lastLyricIndex = -1;
 });
 
+/* --- Интерактивный 3D-наклон и блик на обложке --- */
+const coverFrame = document.getElementById("coverFrame");
+const coverGlare = document.getElementById("coverGlare");
+
+if (coverShowcase && coverFrame) {
+  coverShowcase.addEventListener("mousemove", (e) => {
+    const rect = coverShowcase.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const rotateX = ((y - centerY) / centerY) * -12;
+    const rotateY = ((x - centerX) / centerX) * 12;
+
+    coverFrame.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.04)`;
+
+    if (coverGlare) {
+      const percentX = (x / rect.width) * 100;
+      const percentY = (y / rect.height) * 100;
+      coverGlare.style.background = `radial-gradient(circle at ${percentX}% ${percentY}%, rgba(255, 255, 255, 0.35) 0%, transparent 65%)`;
+      coverGlare.style.opacity = "1";
+    }
+  });
+
+  coverShowcase.addEventListener("mouseleave", () => {
+    coverFrame.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+    if (coverGlare) {
+      coverGlare.style.opacity = "0";
+    }
+  });
+}
+
 /* --- Эффект падающего красно-белого дождя на фоне --- */
 const rainCanvas = document.getElementById("rainCanvas");
 if (rainCanvas) {
@@ -251,7 +285,6 @@ if (rainCanvas) {
       const color = d.isRed
         ? `rgba(255, 30, 56, ${d.opacity})`
         : `rgba(255, 255, 255, ${d.opacity})`;
-
       ctx.beginPath();
       ctx.moveTo(d.x, d.y);
       ctx.lineTo(d.x + currentWind * 2.2, d.y + d.length);
@@ -261,10 +294,8 @@ if (rainCanvas) {
       ctx.lineWidth = d.width;
       ctx.lineCap = "round";
       ctx.stroke();
-
       d.x += currentWind;
       d.y += d.speed;
-
       if (d.y > rainCanvas.height) {
         d.y = -d.length;
         d.x = Math.random() * rainCanvas.width;
@@ -274,15 +305,12 @@ if (rainCanvas) {
         d.x = -10;
       }
     }
-
     requestAnimationFrame(drawRain);
   }
-
   window.addEventListener("resize", () => {
     resizeRain();
     createDrops();
   });
-
   resizeRain();
   createDrops();
   drawRain();
